@@ -13,19 +13,18 @@ import Testing
 }
 
 @Test func switchLine() {
-    let now = utc("2026-10-30T11:00:00Z")
-    #expect(PanelCopy.switchLine((.dark, utc("2026-10-30T16:48:50Z")), now: now, appearanceIsAuto: true, stepAsideEnabled: true, locale: enGB, timeZone: tz)
+    #expect(PanelCopy.switchLine((.dark, utc("2026-10-30T16:48:50Z")), isDue: false, appearanceIsAuto: true, stepAsideEnabled: true, locale: enGB, timeZone: tz)
             == "Dark mode around 17:49. I'll step aside for a moment once you're away so macOS can switch.")
-    #expect(PanelCopy.switchLine(nil, now: now, appearanceIsAuto: false, stepAsideEnabled: true, locale: enGB, timeZone: tz)
+    #expect(PanelCopy.switchLine(nil, isDue: false, appearanceIsAuto: false, stepAsideEnabled: true, locale: enGB, timeZone: tz)
             == "Set Appearance to Auto in System Settings to switch light and dark automatically.")
-    #expect(PanelCopy.switchLine((.dark, .now), now: now, appearanceIsAuto: true, stepAsideEnabled: false, locale: enGB, timeZone: tz) == nil)
+    #expect(PanelCopy.switchLine((.dark, .now), isDue: true, appearanceIsAuto: true, stepAsideEnabled: false, locale: enGB, timeZone: tz) == nil)
 }
 
 @Test func switchLineWhenDue() {
     let at = utc("2026-10-30T16:50:00Z")
-    #expect(PanelCopy.switchLine((.dark, at), now: at, appearanceIsAuto: true, stepAsideEnabled: true, locale: enGB, timeZone: tz)
+    #expect(PanelCopy.switchLine((.dark, at), isDue: true, appearanceIsAuto: true, stepAsideEnabled: true, locale: enGB, timeZone: tz)
             == "Dark mode is due. I'll step aside once you're away so macOS can switch.")
-    #expect(PanelCopy.switchLine((.light, at), now: at.addingTimeInterval(600), appearanceIsAuto: true, stepAsideEnabled: true, locale: enGB, timeZone: tz)
+    #expect(PanelCopy.switchLine((.light, at), isDue: true, appearanceIsAuto: true, stepAsideEnabled: true, locale: enGB, timeZone: tz)
             == "Light mode is due. I'll step aside once you're away so macOS can switch.")
 }
 
