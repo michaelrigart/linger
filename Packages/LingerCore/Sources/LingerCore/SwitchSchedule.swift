@@ -42,6 +42,17 @@ public enum SwitchSchedule {
         return (target, crossing)
     }
 
+    /// Keeps the time of a step-aside that stays due, where `nextStepAside` would report the current time on every call.
+    public static func settled(
+        _ next: (target: Appearance, at: Date)?,
+        replacing current: (target: Appearance, at: Date)?,
+        at now: Date
+    ) -> (target: Appearance, at: Date)? {
+        guard let next, let current, next.target == current.target, next.at <= now, current.at <= now
+        else { return next }
+        return current
+    }
+
     private static func reachesBothThresholds(on date: Date, coordinates: Coordinates, timeZone: TimeZone) -> Bool {
         let range = SolarCalculator.altitudeRange(onDayContaining: date, timeZone: timeZone, coordinates: coordinates)
         return range.upperBound >= lightThreshold && range.lowerBound <= darkThreshold

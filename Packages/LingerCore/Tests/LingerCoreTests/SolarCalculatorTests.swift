@@ -21,3 +21,23 @@ import Testing
     let longyearbyen = SolarCalculator.altitudeRange(onDayContaining: utc("2026-06-21T12:00:00Z"), timeZone: TimeZone(identifier: "Arctic/Longyearbyen")!, coordinates: Coordinates(latitude: 78.22, longitude: 15.65))
     #expect(abs(longyearbyen.lowerBound - 11.66) < 0.1)
 }
+
+@Test func crossingDoesNotDependOnWhenItIsAsked() {
+    let first = utc("2026-10-30T11:00:00Z").addingTimeInterval(0.123)
+    let expected = SolarCalculator.nextCrossing(of: -5, rising: false, after: first, coordinates: brussels)
+    #expect(expected != nil)
+    for tick in 1...24 {
+        let asked = first.addingTimeInterval(Double(tick) * 5.003)
+        #expect(SolarCalculator.nextCrossing(of: -5, rising: false, after: asked, coordinates: brussels) == expected)
+    }
+}
+
+@Test func crossingInTheMinuteItIsAskedIn() throws {
+    let crossing = try #require(SolarCalculator.nextCrossing(of: -5, rising: false, after: utc("2026-10-30T11:00:00Z"), coordinates: brussels))
+    for lead: TimeInterval in [45, 20, 2] {
+        let asked = crossing.addingTimeInterval(-lead)
+        #expect(SolarCalculator.nextCrossing(of: -5, rising: false, after: asked, coordinates: brussels) == crossing)
+    }
+    let following = try #require(SolarCalculator.nextCrossing(of: -5, rising: false, after: crossing.addingTimeInterval(2), coordinates: brussels))
+    #expect(following.timeIntervalSince(crossing) > 80_000)
+}

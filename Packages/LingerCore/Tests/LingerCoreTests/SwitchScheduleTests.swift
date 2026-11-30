@@ -34,3 +34,35 @@ import Testing
     let svalbard = Coordinates(latitude: 78.22, longitude: 15.65)
     #expect(SwitchSchedule.dueSwitch(at: utc("2026-06-21T12:00:00Z"), coordinates: svalbard, timeZone: TimeZone(identifier: "Arctic/Longyearbyen")!, effective: .dark) == nil)
 }
+
+@Test func nextStepAsideIsTheSameOnEveryTick() {
+    let first = utc("2026-10-30T11:00:00Z").addingTimeInterval(0.123)
+    let expected = SwitchSchedule.nextStepAside(after: first, coordinates: brussels, timeZone: tz, effective: .light)
+    #expect(expected != nil)
+    for tick in 1...24 {
+        let asked = first.addingTimeInterval(Double(tick) * 5.003)
+        let next = SwitchSchedule.nextStepAside(after: asked, coordinates: brussels, timeZone: tz, effective: .light)
+        #expect(next?.target == expected?.target)
+        #expect(next?.at == expected?.at)
+    }
+}
+
+@Test func dueStepAsideKeepsItsTime() {
+    let crossing = utc("2026-10-30T16:48:50Z")
+    let now = utc("2026-10-30T17:30:00Z")
+    let kept = SwitchSchedule.settled((.dark, now), replacing: (.dark, crossing), at: now)
+    #expect(kept?.at == crossing)
+    let stillDue = SwitchSchedule.settled((.dark, now.addingTimeInterval(5)), replacing: kept, at: now.addingTimeInterval(5))
+    #expect(stillDue?.at == crossing)
+}
+
+@Test func settledTakesARealChange() {
+    let now = utc("2026-10-30T17:30:00Z")
+    let morning = utc("2026-10-31T06:31:30Z")
+    #expect(SwitchSchedule.settled((.light, morning), replacing: (.dark, utc("2026-10-30T16:48:50Z")), at: now)?.at == morning)
+    #expect(SwitchSchedule.settled((.light, now), replacing: (.dark, utc("2026-10-30T16:48:50Z")), at: now)?.at == now)
+    #expect(SwitchSchedule.settled((.dark, now), replacing: nil, at: now)?.at == now)
+    #expect(SwitchSchedule.settled(nil, replacing: (.dark, now), at: now) == nil)
+    let later = utc("2026-10-30T18:00:00Z")
+    #expect(SwitchSchedule.settled((.dark, later), replacing: (.dark, later.addingTimeInterval(60)), at: now)?.at == later)
+}

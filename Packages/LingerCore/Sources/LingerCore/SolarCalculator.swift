@@ -44,22 +44,21 @@ public enum SolarCalculator {
         within: TimeInterval = 172_800
     ) -> Date? {
         let step: TimeInterval = 60
-        var previousTime = date
-        var previous = Self.altitude(at: previousTime, coordinates: coordinates)
-        var elapsed: TimeInterval = 0
-        while elapsed < within {
-            elapsed += step
-            let time = date.addingTimeInterval(elapsed)
+        let end = date.addingTimeInterval(within)
+        var minute = Date(
+            timeIntervalSinceReferenceDate: (date.timeIntervalSinceReferenceDate / step).rounded(.down) * step
+        )
+        var previous = Self.altitude(at: date, coordinates: coordinates)
+        while minute < end {
+            let time = minute.addingTimeInterval(step)
             let current = Self.altitude(at: time, coordinates: coordinates)
             let crossed = rising
                 ? previous < altitude && altitude <= current
                 : previous > altitude && altitude >= current
             if crossed {
-                return bisect(
-                    altitude: altitude, rising: rising, from: previousTime, to: time, coordinates: coordinates
-                )
+                return bisect(altitude: altitude, rising: rising, from: minute, to: time, coordinates: coordinates)
             }
-            previousTime = time
+            minute = time
             previous = current
         }
         return nil

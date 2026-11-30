@@ -138,9 +138,13 @@ final class AppModel {
             }
         }
 
-        let next = coordinates.flatMap {
-            SwitchSchedule.nextStepAside(after: now, coordinates: $0, timeZone: timeZone, effective: effective)
-        }
+        let next = SwitchSchedule.settled(
+            coordinates.flatMap {
+                SwitchSchedule.nextStepAside(after: now, coordinates: $0, timeZone: timeZone, effective: effective)
+            },
+            replacing: nextStepAside,
+            at: now
+        )
         if self.coordinates != coordinates { self.coordinates = coordinates }
         if appearanceIsAuto != isAuto { appearanceIsAuto = isAuto }
         if effectiveAppearance != effective { effectiveAppearance = effective }

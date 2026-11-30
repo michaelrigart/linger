@@ -7,6 +7,12 @@ whether it is compatible with the one before. Each section says what changed.
 
 ## [Unreleased]
 
+### Fixed
+
+- Linger no longer uses more memory the longer it runs. Once Settings had been opened, it redrew
+  its windows every five seconds, even while they were closed, and each redraw left a little
+  memory behind.
+
 ## [20261101-2151] - 2026-11-01
 
 ### Added
