@@ -48,3 +48,16 @@ import Testing
     #expect(SolarCalculator.nextCrossing(of: -5, rising: false, after: asked, coordinates: brussels, within: 5) == nil)
     #expect(SolarCalculator.nextCrossing(of: -5, rising: false, after: asked, coordinates: brussels, within: 60) == crossing)
 }
+
+@Test func crossingPassedWithinTheLastSecondIsNotReported() throws {
+    let crossing = try #require(SolarCalculator.nextCrossing(of: -5, rising: false, after: utc("2026-10-30T11:00:00Z"), coordinates: brussels))
+    var above = crossing.addingTimeInterval(-1)
+    var passed = crossing
+    for _ in 0..<12 {
+        let middle = above.addingTimeInterval(passed.timeIntervalSince(above) / 2)
+        if SolarCalculator.altitude(at: middle, coordinates: brussels) <= -5 { passed = middle } else { above = middle }
+    }
+    let following = try #require(SolarCalculator.nextCrossing(of: -5, rising: false, after: passed, coordinates: brussels))
+    #expect(following.timeIntervalSince(crossing) > 80_000)
+    #expect(SolarCalculator.nextCrossing(of: -5, rising: false, after: above, coordinates: brussels) == crossing)
+}
