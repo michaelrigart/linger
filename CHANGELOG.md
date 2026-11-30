@@ -7,6 +7,8 @@ whether it is compatible with the one before. Each section says what changed.
 
 ## [Unreleased]
 
+## [20261130-1218] - 2026-11-30
+
 ### Fixed
 
 - Linger's memory use no longer grows steadily while it runs. Once Settings had been opened, it
@@ -29,5 +31,6 @@ whether it is compatible with the one before. Each section says what changed.
 - Install with Homebrew: `brew install --cask michaelrigart/tap/linger`.
 - Releases are signed, so the Accessibility permission you give Linger survives updates.
 
-[Unreleased]: https://github.com/michaelrigart/linger/compare/20261101-2151...HEAD
+[Unreleased]: https://github.com/michaelrigart/linger/compare/20261130-1218...HEAD
+[20261130-1218]: https://github.com/michaelrigart/linger/compare/20261101-2151...20261130-1218
 [20261101-2151]: https://github.com/michaelrigart/linger/releases/tag/20261101-2151
