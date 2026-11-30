@@ -60,9 +60,7 @@ public enum SolarCalculator {
                     altitude: altitude, rising: rising, from: minute, to: time, coordinates: coordinates
                 )
                 if crossing > end { return nil }
-                let ahead = minute > date
-                    || !reached(Self.altitude(at: date, coordinates: coordinates), altitude, rising: rising)
-                if ahead { return crossing }
+                if crossing > date { return crossing }
             }
             minute = time
             previous = current
@@ -100,16 +98,14 @@ public enum SolarCalculator {
     ) -> Date {
         var lower = lower
         var upper = upper
-        while upper.timeIntervalSince(lower) > 1 {
+        while true {
             let middle = lower.addingTimeInterval(upper.timeIntervalSince(lower) / 2)
+            guard lower < middle, middle < upper else { break }
             let value = Self.altitude(at: middle, coordinates: coordinates)
-            if reached(value, altitude, rising: rising) { upper = middle } else { lower = middle }
+            let reached = rising ? value >= altitude : value <= altitude
+            if reached { upper = middle } else { lower = middle }
         }
         return upper
-    }
-
-    private static func reached(_ value: Double, _ altitude: Double, rising: Bool) -> Bool {
-        rising ? value >= altitude : value <= altitude
     }
 
     private static func radians(_ degrees: Double) -> Double { degrees * .pi / 180 }
