@@ -6,7 +6,7 @@ import Observation
 @MainActor
 @Observable
 final class AppModel {
-    private(set) var output = EngineOutput(status: .off, shouldPost: false)
+    private(set) var status: EngineStatus = .off
     private(set) var nextStepAside: (target: Appearance, at: Date)?
     private(set) var coordinates: Coordinates?
     private(set) var appearanceIsAuto = false
@@ -149,7 +149,7 @@ final class AppModel {
         if appearanceIsAuto != isAuto { appearanceIsAuto = isAuto }
         if effectiveAppearance != effective { effectiveAppearance = effective }
         if nextStepAside?.target != next?.target || nextStepAside?.at != next?.at { nextStepAside = next }
-        if output != result { output = result }
+        if status != result.status { status = result.status }
         logStatusChange(result.status)
     }
 

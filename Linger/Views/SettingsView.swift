@@ -13,7 +13,7 @@ struct SettingsView: View {
                     ForEach(LingerSettings.idleDelayChoices, id: \.self) { Text(Self.duration($0)).tag($0) }
                 }
                 LabeledContent("Accessibility permission") {
-                    if model.output.status == .needsPermission {
+                    if model.status == .needsPermission {
                         HStack {
                             Text("Not allowed")
                                 .foregroundStyle(.secondary)
