@@ -7,6 +7,14 @@ whether it is compatible with the one before. Each section says what changed.
 
 ## [Unreleased]
 
+### Fixed
+
+- Linger's memory use no longer grows steadily while it runs. Once Settings had been opened, it
+  redrew its windows every five seconds, even while they were closed, and each redraw left a
+  little memory behind. It now redraws only when something changes.
+- While a switch to light or dark is due, Settings says so under "Next step-aside". It showed
+  the current time there.
+
 ## [20261101-2151] - 2026-11-01
 
 ### Added

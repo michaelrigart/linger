@@ -13,7 +13,7 @@ struct SettingsView: View {
                     ForEach(LingerSettings.idleDelayChoices, id: \.self) { Text(Self.duration($0)).tag($0) }
                 }
                 LabeledContent("Accessibility permission") {
-                    if model.output.status == .needsPermission {
+                    if model.status == .needsPermission {
                         HStack {
                             Text("Not allowed")
                                 .foregroundStyle(.secondary)
@@ -71,6 +71,7 @@ struct SettingsView: View {
     private var nextStepAsideText: String {
         guard model.settings.stepAsideEnabled else { return "Off" }
         guard model.appearanceIsAuto, let next = model.nextStepAside else { return "None expected" }
+        if model.stepAsideIsDue { return "\(next.target.rawValue.capitalized), due now" }
         let time = PanelCopy.clock(next.at, locale: .current, timeZone: .current)
         return "\(next.target.rawValue.capitalized) around \(time)"
     }

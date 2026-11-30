@@ -21,7 +21,7 @@ public enum PanelCopy {
 
     public static func switchLine(
         _ next: (target: Appearance, at: Date)?,
-        now: Date,
+        isDue: Bool,
         appearanceIsAuto: Bool,
         stepAsideEnabled: Bool,
         locale: Locale,
@@ -32,7 +32,7 @@ public enum PanelCopy {
             return "Set Appearance to Auto in System Settings to switch light and dark automatically."
         }
         guard let next else { return nil }
-        guard next.at > now else {
+        guard !isDue else {
             return "\(next.target.label) mode is due. I'll step aside once you're away so macOS can switch."
         }
         let time = clock(next.at, locale: locale, timeZone: timeZone)

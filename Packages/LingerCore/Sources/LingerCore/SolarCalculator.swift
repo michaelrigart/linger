@@ -44,22 +44,25 @@ public enum SolarCalculator {
         within: TimeInterval = 172_800
     ) -> Date? {
         let step: TimeInterval = 60
-        var previousTime = date
-        var previous = Self.altitude(at: previousTime, coordinates: coordinates)
-        var elapsed: TimeInterval = 0
-        while elapsed < within {
-            elapsed += step
-            let time = date.addingTimeInterval(elapsed)
+        let end = date.addingTimeInterval(within)
+        var minute = Date(
+            timeIntervalSinceReferenceDate: (date.timeIntervalSinceReferenceDate / step).rounded(.down) * step
+        )
+        var previous = Self.altitude(at: minute, coordinates: coordinates)
+        while minute < end {
+            let time = minute.addingTimeInterval(step)
             let current = Self.altitude(at: time, coordinates: coordinates)
             let crossed = rising
                 ? previous < altitude && altitude <= current
                 : previous > altitude && altitude >= current
             if crossed {
-                return bisect(
-                    altitude: altitude, rising: rising, from: previousTime, to: time, coordinates: coordinates
+                let crossing = bisect(
+                    altitude: altitude, rising: rising, from: minute, to: time, coordinates: coordinates
                 )
+                if crossing > end { return nil }
+                if crossing > date { return crossing }
             }
-            previousTime = time
+            minute = time
             previous = current
         }
         return nil
@@ -95,8 +98,9 @@ public enum SolarCalculator {
     ) -> Date {
         var lower = lower
         var upper = upper
-        while upper.timeIntervalSince(lower) > 1 {
+        while true {
             let middle = lower.addingTimeInterval(upper.timeIntervalSince(lower) / 2)
+            guard lower < middle, middle < upper else { break }
             let value = Self.altitude(at: middle, coordinates: coordinates)
             let reached = rising ? value >= altitude : value <= altitude
             if reached { upper = middle } else { lower = middle }

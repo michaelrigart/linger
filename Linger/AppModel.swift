@@ -6,8 +6,9 @@ import Observation
 @MainActor
 @Observable
 final class AppModel {
-    private(set) var output = EngineOutput(status: .off, shouldPost: false)
+    private(set) var status: EngineStatus = .off
     private(set) var nextStepAside: (target: Appearance, at: Date)?
+    private(set) var stepAsideIsDue = false
     private(set) var coordinates: Coordinates?
     private(set) var appearanceIsAuto = false
     private(set) var effectiveAppearance: Appearance = .light
@@ -138,14 +139,20 @@ final class AppModel {
             }
         }
 
-        let next = coordinates.flatMap {
-            SwitchSchedule.nextStepAside(after: now, coordinates: $0, timeZone: timeZone, effective: effective)
-        }
+        let next = SwitchSchedule.settled(
+            coordinates.flatMap {
+                SwitchSchedule.nextStepAside(after: now, coordinates: $0, timeZone: timeZone, effective: effective)
+            },
+            replacing: nextStepAside,
+            at: now
+        )
         if self.coordinates != coordinates { self.coordinates = coordinates }
         if appearanceIsAuto != isAuto { appearanceIsAuto = isAuto }
         if effectiveAppearance != effective { effectiveAppearance = effective }
         if nextStepAside?.target != next?.target || nextStepAside?.at != next?.at { nextStepAside = next }
-        if output != result { output = result }
+        let isDue = next.map { $0.at <= now } ?? false
+        if stepAsideIsDue != isDue { stepAsideIsDue = isDue }
+        if status != result.status { status = result.status }
         logStatusChange(result.status)
     }
 

@@ -6,7 +6,7 @@ struct PanelView: View {
     let model: AppModel
     @Environment(\.openSettings) private var openSettings
 
-    private var status: EngineStatus { model.output.status }
+    private var status: EngineStatus { model.status }
 
     private var isOn: Binding<Bool> {
         Binding(get: { model.settings.isOn }, set: { model.setOn($0) })
@@ -15,7 +15,7 @@ struct PanelView: View {
     private var switchLine: String? {
         PanelCopy.switchLine(
             model.nextStepAside,
-            now: Date(),
+            isDue: model.stepAsideIsDue,
             appearanceIsAuto: model.appearanceIsAuto,
             stepAsideEnabled: model.settings.stepAsideEnabled,
             locale: .current,
