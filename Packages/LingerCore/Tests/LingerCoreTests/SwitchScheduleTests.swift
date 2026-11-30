@@ -65,4 +65,6 @@ import Testing
     #expect(SwitchSchedule.settled(nil, replacing: (.dark, now), at: now) == nil)
     let later = utc("2026-10-30T18:00:00Z")
     #expect(SwitchSchedule.settled((.dark, later), replacing: (.dark, later.addingTimeInterval(60)), at: now)?.at == later)
+    #expect(SwitchSchedule.settled((.dark, later), replacing: (.dark, utc("2026-10-29T16:50:30Z")), at: now)?.at == later)
+    #expect(SwitchSchedule.settled((.dark, now), replacing: (.dark, later), at: now)?.at == now)
 }

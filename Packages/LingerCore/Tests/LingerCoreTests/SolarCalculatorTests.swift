@@ -41,3 +41,10 @@ import Testing
     let following = try #require(SolarCalculator.nextCrossing(of: -5, rising: false, after: crossing.addingTimeInterval(2), coordinates: brussels))
     #expect(following.timeIntervalSince(crossing) > 80_000)
 }
+
+@Test func crossingBeyondTheWindowIsNotReported() throws {
+    let crossing = try #require(SolarCalculator.nextCrossing(of: -5, rising: false, after: utc("2026-10-30T11:00:00Z"), coordinates: brussels))
+    let asked = crossing.addingTimeInterval(-30)
+    #expect(SolarCalculator.nextCrossing(of: -5, rising: false, after: asked, coordinates: brussels, within: 5) == nil)
+    #expect(SolarCalculator.nextCrossing(of: -5, rising: false, after: asked, coordinates: brussels, within: 60) == crossing)
+}
