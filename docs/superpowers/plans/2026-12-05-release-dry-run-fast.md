@@ -11,39 +11,53 @@ a guard `xcodebuild` on `PATH` for every `--fast` scenario, a check in `run_rele
 guard's marker, and the four scenarios switched to `--fast` with the `$fast_build` prefix on each
 of their eight `run_release` calls. `scripts/release` is not changed.
 
-**Tech Stack:** Bash.
+**Tech Stack:** Bash (macOS's `/bin/bash` 3.2 runs it, through `#!/usr/bin/env bash`).
 
 **Spec (canonical):** Muninn's
-[`docs/superpowers/specs/2026-12-05-deletion-path-tests-design.md`](https://github.com/michaelrigart/muninn/blob/test/launch-recovery-probe/docs/superpowers/specs/2026-12-05-deletion-path-tests-design.md)
-(the same path on Muninn's `main` once its PR #9 merges), signed at
-`bde820fac287a5951ad72f35161f04742af6724e`. This plan is its increment I3 and covers its sections
-4 ("The release dry-run suite") and 5 ("The ports"). Its Mandate allows this increment to touch
+[`docs/superpowers/specs/2026-12-05-deletion-path-tests-design.md`](https://github.com/michaelrigart/muninn/blob/bde820fac287a5951ad72f35161f04742af6724e/docs/superpowers/specs/2026-12-05-deletion-path-tests-design.md),
+signed at `bde820fac287a5951ad72f35161f04742af6724e` (on Muninn's `main` at the same path once its
+PR #9 merges). This plan is its increment I3 and covers its sections 4 ("The release dry-run
+suite") and 5 ("The ports"). Its Mandate allows this increment to touch
 `scripts/tests/test-release-dry-run` and `docs/superpowers/plans/` only.
 
 ## Global Constraints
 
-- **Source:** Muninn's commit `8c48a0cc4cbee60e30f5369ace427ff601eb8601` ("Run four release
-  scenarios on the fast build behind a real-build guard"), `scripts/tests/test-release-dry-run`
-  only. Every `<SOURCE>` below means that commit. Before the pre-merge review, any later commit to
-  that file on Muninn's branch `test/launch-recovery-probe` is ported too, and listed here.
+- **Source:** Muninn's commit "Run four release scenarios on the fast build behind a real-build
+  guard", `scripts/tests/test-release-dry-run` only: `152f59e776ba5126df9f33731ab69705fefd1c91`
+  ([on the forge](https://github.com/michaelrigart/muninn/commit/152f59e776ba5126df9f33731ab69705fefd1c91)).
+  It was `8c48a0cc4cbee60e30f5369ace427ff601eb8601` when this plan was first written; a reworded
+  commit message upstream gave it a new id with the same content. Every `<SOURCE>` below means
+  this change, and `git show <SOURCE>` runs in a Muninn clone.
+- **Start condition** (the spec's Increments: each port starts once I1's suite passes on I1's
+  branch): Muninn's suite passed on that content, `475 of 475 cases passed` in `real 315.56`
+  seconds, against `real 686.40` on Muninn's `main`.
+- **Parity is checked by content, not by commit range**, so a rebase upstream changes nothing:
+  Linger's suite after this change, with the app's name substituted, matches Muninn's suite at the
+  ref it is checked against. Task 3 checks against Muninn's branch before the pre-merge review;
+  the PR asks for the same check against Muninn's `main` once Muninn's PR merges, before this one
+  does.
 - Only `scripts/tests/test-release-dry-run` and this plan change. No CHANGELOG entry: nothing a
   user sees changes.
 - The suite runs outside any agent sandbox, with
   `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`: scenario a signs with the keychain.
 - No edit to the suite while a run of it is in progress: bash reads a running script as it goes,
   and every scenario snapshots the working tree.
+- Wall times are measured on a shared machine. The PR states whether another release suite was
+  running at the time of each measurement.
 
 ## Differences from Muninn
 
-Recon diffed Linger's suite against Muninn's at `<SOURCE>~1`.
+Linger's suite at the start point was diffed in full against Muninn's at `<SOURCE>~1`.
 
 - Around the stubs (`$bin`, `$nosec`, `$fast_build`), `new_scenario`, `run_release` and scenarios
   c, d, d2 and i the two files are the same except for the app's name: `Linger` and `linger` in
   the stub build's app path, asset names, cask path and tap commit message where Muninn has
   `Muninn` and `muninn`. The ported lines name no app, so they apply unchanged.
-- Linger's suite has no zap-stanza checks (`zap_is_settings_only` and its four cases in scenario
-  a), so its line numbers run about 19 lower than Muninn's. Scenario a is untouched by this
-  change either way.
+- Linger's suite has no zap-stanza checks: no `zap_is_settings_only` helper (9 lines) and none of
+  its four cases in scenario a (10 lines). So Linger's lines run 9 lower than Muninn's from the
+  top of the file to scenario a's cask checks (where `base_path`, the guard, `new_scenario` and
+  `run_release` land), and 19 lower from there on (scenarios c, d, d2 and i). Scenario a is
+  untouched by this change either way.
 - `scripts/release` is the same as Muninn's at `<SOURCE>` apart from the app's name, so the
   `--fast` path the four scenarios move to behaves as it does in Muninn.
 
@@ -55,8 +69,8 @@ No difference calls for a change in Linger's own terms (the spec's expected deci
   with the published fixture asset, d and d2 compare the uploaded asset with the local zip, and i
   checks the cask; none reads the built app's signature or contents. The suite run in Task 3 is
   the check. If one of them fails on the fast build, that assertion moves to scenario a, or that
-  scenario stays on the real build, whichever keeps the assertion; the choice is recorded here
-  and in the PR.
+  scenario stays on the real build, whichever keeps the assertion; the edit is committed, and the
+  choice recorded here and in the PR, before the revert check.
 - **3, the signing identity is unusable.** If scenario a cannot sign when the suite runs, the
   full run becomes a check by hand in the PR with its exact command, and the rest finishes.
 
@@ -65,16 +79,20 @@ No difference calls for a change in Linger's own terms (the spec's expected deci
 **Depends on:** none
 **Files:** none changed.
 
-- [ ] Before any change to the suite, on the start point `927331edca76ad5e2417330b69f4b61c2fea3025`,
+- [x] Before any change to the suite, on the start point `927331edca76ad5e2417330b69f4b61c2fea3025`,
   run from the checkout root, outside the sandbox:
   `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer /usr/bin/time -p scripts/tests/test-release-dry-run`
-- [ ] Keep the result line (`<n> of <n> cases passed`) and the `real` time for the PR.
+- [x] Keep the result line and the `real` time for the PR: `1 of 471 cases failed`,
+  `real 197.53`. The one failure is `a: the cask passes brew style`; see Decisions.
 
 ## Task 2: Port the guard and the four scenarios
 
 **Depends on:** Task 1 (the baseline runs on the unchanged suite, and the suite is not edited
 while it runs)
 **Files:** `scripts/tests/test-release-dry-run`
+
+Line numbers are the start point's. Edit by the quoted anchors, or bottom-up, since each edit
+shifts the lines below it.
 
 - [ ] After `export PATH="$bin:$PATH"` (line 266), add `base_path="$PATH"`.
 - [ ] After the `$fast_build/xcodebuild` stub (`chmod +x "$fast_build/xcodebuild"`, line 302), add
@@ -91,27 +109,63 @@ while it runs)
   take `--fast`.
 - [ ] Prefix their eight `run_release` calls with `PATH="$fast_build:$PATH" `: c at lines 705,
   709, 720 and 735; d at 743 and 773; d2 at 794; i at 1203.
-- [ ] Check: `bash -n scripts/tests/test-release-dry-run`, then compare the change with
-  `<SOURCE>`'s: `git diff -U0` of this file against `git show <SOURCE>`'s hunks shows the same
-  added and changed lines, line numbers aside.
+- [ ] Check: `bash -n scripts/tests/test-release-dry-run`, then the parity check (Task 3's last
+  step, against `<SOURCE>`) shows no difference.
 - [ ] Commit: `Run four release scenarios on the fast build behind a real-build guard`.
 
-## Task 3: Suite run, revert check and timing
+## Task 3: Suite run, revert check, parity and timing
 
-**Depends on:** Task 2
-**Files:** none changed (the revert check is restored before anything is committed).
+**Depends on:** Task 1 (its baseline count and time), Task 2
+**Files:** `scripts/tests/test-release-dry-run` only if expected decision 2 applies or a later
+upstream change is ported; this plan for the record. Every such edit is committed before the
+revert check.
 
-- [ ] Run the suite the same way as Task 1. Expect `<n> of <n> cases passed` with the same `<n>`
-  as the baseline (the guard adds no passing case; it only fails), no `xcodebuild guard` line in
-  the output, and a lower `real` time. Keep both.
+- [ ] Run the suite the same way as Task 1. Expect the same case count as the baseline (the guard
+  adds no passing case; it only fails), no failure but the baseline's pre-existing
+  `a: the cask passes brew style`, and a lower `real` time. Keep both.
 - [ ] Revert check: drop the `PATH="$fast_build:$PATH" ` prefix from scenario d's first
-  `run_release` (line 743 before the change, the one after `git push --quiet --force origin
-  HEAD:main`), run the suite the same way, and see
-  `FAIL publish: a --fast scenario reached a real build` and a non-zero exit. Restore the prefix
-  with `git checkout -- scripts/tests/test-release-dry-run`; `git status` is clean.
-- [ ] Check Muninn's branch for later commits to its suite after `<SOURCE>`; port any found, list
-  them under Global Constraints, and repeat this task's suite run.
+  `run_release` (the one after `git push --quiet --force origin HEAD:main`), run the suite the
+  same way, and see `FAIL publish: a --fast scenario reached a real build` and a non-zero exit.
+  The run stops early there, with no summary line: the guarded call creates no tag, so the
+  scenario's `rev-parse` of the tag fails under `set -e`. Restore with
+  `git checkout -- scripts/tests/test-release-dry-run` (the working tree held no other edit);
+  `git status` is clean.
+- [ ] Parity, by content: in a Muninn clone, fetch, then compare Muninn's suite at the head of
+  `origin/test/launch-recovery-probe` with Linger's after this change, with `Muninn`/`muninn`
+  substituted by `Linger`/`linger`. The only differences may be the zap helper and cases listed
+  under Differences. If Muninn's suite changed after `<SOURCE>`, port the change, commit it, list
+  it under Global Constraints, and repeat this task's suite run and revert check.
+
+## Task 4: Finish
+
+**Depends on:** Task 3
+**Files:** this plan.
+
+- [ ] Before opening the PR, re-read the next issue number; if it is not 8, correct the Status
+  line.
+- [ ] In the final pre-merge commit, set
+  `**Status:** Implemented (PR #<n>); completed, do not run again`, then run the pre-merge review
+  on that head. If the PR opens with another number, correct it in a commit and review again.
 
 ## Decisions made without you
 
-None yet.
+1. **The suite fails one case on Linger's `main` before any change.**
+   - **What came up.** The baseline run fails `a: the cask passes brew style`: Homebrew's
+     `Cask/ArrayAlphabetization` rule now asks for each element of the cask's
+     `zap trash: [...]` array on its own line, and `scripts/linger.rb.template` line 23 puts both
+     paths on one. Nothing in this change touches it; it fails the same way before and after.
+     The spec's done-when 5 asks for each sibling's suite to pass.
+   - **Options.** Fix the template here; stop the port until it is fixed; or port the change
+     with the failure recorded and the fix parked.
+   - **Taken.** Port with the failure recorded and the fix parked. The template lies outside this
+     increment's May touch (`scripts/tests/test-release-dry-run` and `docs/superpowers/plans/`),
+     which no decision widens. The acceptance for this port becomes: the same case count as the
+     baseline and no failure but that one.
+   - **Reverse.** A separate change that puts each zap path on its own line in
+     `scripts/linger.rb.template`; then this suite passes in full, with no change here.
+2. **Who reviewed this plan.** The usual cross-model plan review was unavailable (review
+   `xr-1796512931-bce5a11d`, recorded as out of usage), so an independent model review stood in,
+   cold. Its first round asked for changes: the source named by its new commit id and checked by
+   content, an upstream parity check before merge, commit steps in Task 3, line-number notes, the
+   finish task, and wording; all are folded in above. Reverse by running the cross-model review on
+   this plan once it is available.
