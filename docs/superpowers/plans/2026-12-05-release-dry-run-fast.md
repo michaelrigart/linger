@@ -11,7 +11,8 @@ a guard `xcodebuild` on `PATH` for every `--fast` scenario, a check in `run_rele
 guard's marker, and the four scenarios switched to `--fast` with the `$fast_build` prefix on each
 of their eight `run_release` calls. `scripts/release` is not changed.
 
-**Tech Stack:** Bash (macOS's `/bin/bash` 3.2 runs it, through `#!/usr/bin/env bash`).
+**Tech Stack:** Bash. The suite stays compatible with bash 3.2 (macOS's `/bin/bash`); a run
+may use a newer bash from `PATH`, so a run alone does not prove that.
 
 **Spec (canonical):** Muninn's
 [`docs/superpowers/specs/2026-12-05-deletion-path-tests-design.md`](https://github.com/michaelrigart/muninn/blob/bde820fac287a5951ad72f35161f04742af6724e/docs/superpowers/specs/2026-12-05-deletion-path-tests-design.md),
@@ -26,16 +27,16 @@ suite") and 5 ("The ports"). Its Mandate allows this increment to touch
   guard", `scripts/tests/test-release-dry-run` only: `152f59e776ba5126df9f33731ab69705fefd1c91`
   ([on the forge](https://github.com/michaelrigart/muninn/commit/152f59e776ba5126df9f33731ab69705fefd1c91)).
   It was `8c48a0cc4cbee60e30f5369ace427ff601eb8601` when this plan was first written; a reworded
-  commit message upstream gave it a new id with the same content. Every `<SOURCE>` below means
+  earlier commit upstream gave it a new id, with the same content. Every `<SOURCE>` below means
   this change, and `git show <SOURCE>` runs in a Muninn clone.
 - **Start condition** (the spec's Increments: each port starts once I1's suite passes on I1's
   branch): Muninn's suite passed on that content, `475 of 475 cases passed` in `real 315.56`
-  seconds, against `real 686.40` on Muninn's `main`.
+  seconds, against `real 686.40` on Muninn's `main`, as reported for Muninn's PR #9.
 - **Parity is checked by content, not by commit range**, so a rebase upstream changes nothing:
   Linger's suite after this change, with the app's name substituted, matches Muninn's suite at the
   ref it is checked against. Task 3 checks against Muninn's branch before the pre-merge review;
-  the PR asks for the same check against Muninn's `main` once Muninn's PR merges, before this one
-  does.
+  the PR's "Check by hand" gives the command for the same check against Muninn's `main`, run once
+  Muninn's PR merges and before this one does.
 - Only `scripts/tests/test-release-dry-run` and this plan change. No CHANGELOG entry: nothing a
   user sees changes.
 - The suite runs outside any agent sandbox, with
@@ -58,6 +59,10 @@ Linger's suite at the start point was diffed in full against Muninn's at `<SOURC
   top of the file to scenario a's cask checks (where `base_path`, the guard, `new_scenario` and
   `run_release` land), and 19 lower from there on (scenarios c, d, d2 and i). Scenario a is
   untouched by this change either way.
+- Scenario a's check that the printed section holds only the fixture's text looks for a phrase
+  from Linger's own CHANGELOG, `Linger keeps your Mac active`, where Muninn's looks for
+  `Muninn records calls`. The literal stays Linger's: Muninn's phrase, renamed, appears in no
+  Linger changelog and would make that check vacuous.
 - `scripts/release` is the same as Muninn's at `<SOURCE>` apart from the app's name, so the
   `--fast` path the four scenarios move to behaves as it does in Muninn.
 
@@ -110,7 +115,7 @@ shifts the lines below it.
 - [ ] Prefix their eight `run_release` calls with `PATH="$fast_build:$PATH" `: c at lines 705,
   709, 720 and 735; d at 743 and 773; d2 at 794; i at 1203.
 - [ ] Check: `bash -n scripts/tests/test-release-dry-run`, then the parity check (Task 3's last
-  step, against `<SOURCE>`) shows no difference.
+  step, against `<SOURCE>`) shows only the differences listed under Differences from Muninn.
 - [ ] Commit: `Run four release scenarios on the fast build behind a real-build guard`.
 
 ## Task 3: Suite run, revert check, parity and timing
@@ -125,15 +130,16 @@ revert check.
   `a: the cask passes brew style`, and a lower `real` time. Keep both.
 - [ ] Revert check: drop the `PATH="$fast_build:$PATH" ` prefix from scenario d's first
   `run_release` (the one after `git push --quiet --force origin HEAD:main`), run the suite the
-  same way, and see `FAIL publish: a --fast scenario reached a real build` and a non-zero exit.
+  same way, and see `FAIL publish: a --fast scenario reached a real build` (the evidence: the run exits
+  non-zero either way, since the baseline's brew style case fails too).
   The run stops early there, with no summary line: the guarded call creates no tag, so the
   scenario's `rev-parse` of the tag fails under `set -e`. Restore with
   `git checkout -- scripts/tests/test-release-dry-run` (the working tree held no other edit);
   `git status` is clean.
 - [ ] Parity, by content: in a Muninn clone, fetch, then compare Muninn's suite at the head of
   `origin/test/launch-recovery-probe` with Linger's after this change, with `Muninn`/`muninn`
-  substituted by `Linger`/`linger`. The only differences may be the zap helper and cases listed
-  under Differences. If Muninn's suite changed after `<SOURCE>`, port the change, commit it, list
+  substituted by `Linger`/`linger`. The only differences may be the zap helper, the zap cases and
+  scenario a's changelog phrase, as listed under Differences. If Muninn's suite changed after `<SOURCE>`, port the change, commit it, list
   it under Global Constraints, and repeat this task's suite run and revert check.
 
 ## Task 4: Finish
@@ -163,9 +169,12 @@ revert check.
      baseline and no failure but that one.
    - **Reverse.** A separate change that puts each zap path on its own line in
      `scripts/linger.rb.template`; then this suite passes in full, with no change here.
-2. **Who reviewed this plan.** The usual cross-model plan review was unavailable (review
-   `xr-1796512931-bce5a11d`, recorded as out of usage), so an independent model review stood in,
-   cold. Its first round asked for changes: the source named by its new commit id and checked by
-   content, an upstream parity check before merge, commit steps in Task 3, line-number notes, the
-   finish task, and wording; all are folded in above. Reverse by running the cross-model review on
+   - **Where it is parked.** The PR's "Parked for you" names that edit, and the report to
+     Muninn's increment carries it, since the canonical spec's acceptance (the suite passing in
+     each repository) waits on it for Linger.
+2. **Who reviewed this plan.** The usual cross-model plan review was unavailable on 2026-12-06, so
+   an independent model review stood in, cold. Its first two rounds asked for changes: the source named by its new commit id and checked
+   by content, an upstream parity check before merge with its command, commit steps in Task 3,
+   line-number notes, scenario a's changelog phrase as a difference, the finish task, and wording;
+   all are folded in above. Reverse by running the cross-model review on
    this plan once it is available.
