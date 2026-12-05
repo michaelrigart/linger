@@ -1,6 +1,6 @@
 # One real build in the release dry-run suite (Linger port) Implementation Plan
 
-**Status:** In progress — PR #8
+**Status:** Implemented ([PR #8](https://github.com/michaelrigart/linger/pull/8)); completed, do not run again
 
 **Goal:** Linger's `scripts/tests/test-release-dry-run` runs scenarios c, d, d2 and i on the fast
 stub build instead of a real signed build, behind a guard that fails the suite when a `--fast`
@@ -99,24 +99,24 @@ while it runs)
 Line numbers are the start point's. Edit by the quoted anchors, or bottom-up, since each edit
 shifts the lines below it.
 
-- [ ] After `export PATH="$bin:$PATH"` (line 266), add `base_path="$PATH"`.
-- [ ] After the `$fast_build/xcodebuild` stub (`chmod +x "$fast_build/xcodebuild"`, line 302), add
+- [x] After `export PATH="$bin:$PATH"` (line 266), add `base_path="$PATH"`.
+- [x] After the `$fast_build/xcodebuild` stub (`chmod +x "$fast_build/xcodebuild"`, line 302), add
   the `$fast_guard` folder and its `xcodebuild` stub exactly as in `<SOURCE>`: it answers
   `-version` with `Xcode stub`; on anything else it prints
   `xcodebuild guard: a --fast scenario reached a real build` to stderr, touches
   `"$STUB_DIR/real-build"` and exits 1.
-- [ ] Extend the comment above `new_scenario` as in `<SOURCE>`, and make the function's first line
+- [x] Extend the comment above `new_scenario` as in `<SOURCE>`, and make the function's first line
   `if [[ "${2:-}" == "--fast" ]]; then PATH="$fast_guard:$base_path"; else PATH="$base_path"; fi`.
-- [ ] At the end of `run_release`, after the `scripts/release` call: if `"$STUB_DIR/real-build"`
+- [x] At the end of `run_release`, after the `scripts/release` call: if `"$STUB_DIR/real-build"`
   exists, remove it and
   `fail "$(basename "$dir"): a --fast scenario reached a real build"`.
-- [ ] `new_scenario resume`, `publish`, `incomplete` and `oldrelease` (lines 698, 740, 784, 1191)
+- [x] `new_scenario resume`, `publish`, `incomplete` and `oldrelease` (lines 698, 740, 784, 1191)
   take `--fast`.
-- [ ] Prefix their eight `run_release` calls with `PATH="$fast_build:$PATH" `: c at lines 705,
+- [x] Prefix their eight `run_release` calls with `PATH="$fast_build:$PATH" `: c at lines 705,
   709, 720 and 735; d at 743 and 773; d2 at 794; i at 1203.
-- [ ] Check: `bash -n scripts/tests/test-release-dry-run`, then the parity check (Task 3's last
+- [x] Check: `bash -n scripts/tests/test-release-dry-run`, then the parity check (Task 3's last
   step, against `<SOURCE>`) shows only the differences listed under Differences from Muninn.
-- [ ] Commit: `Run four release scenarios on the fast build behind a real-build guard`.
+- [x] Commit: `Run four release scenarios on the fast build behind a real-build guard`.
 
 ## Task 3: Suite run, revert check, parity and timing
 
@@ -125,23 +125,27 @@ shifts the lines below it.
 upstream change is ported; this plan for the record. Every such edit is committed before the
 revert check.
 
-- [ ] Run the suite the same way as Task 1. Expect the same case count as the baseline (the guard
+- [x] Run the suite the same way as Task 1. Expect the same case count as the baseline (the guard
   adds no passing case; it only fails), no failure but the baseline's pre-existing
-  `a: the cask passes brew style`, and a lower `real` time. Keep both.
-- [ ] Revert check: drop the `PATH="$fast_build:$PATH" ` prefix from scenario d's first
+  `a: the cask passes brew style`, and a lower `real` time. Keep both. Result: `1 of 471 cases
+  failed`, the one failure that pre-existing case, `real 146.18` (baseline `real 197.53`; user
+  CPU 37.73 s against 89.67 s). Other repositories' release suites ran at the same time.
+- [x] Revert check: drop the `PATH="$fast_build:$PATH" ` prefix from scenario d's first
   `run_release` (the one after `git push --quiet --force origin HEAD:main`), run the suite the
   same way, and see `FAIL publish: a --fast scenario reached a real build`. That line is the
   evidence: the run exits non-zero either way, since the baseline's brew style case fails too.
   The run stops early there, with no summary line: the guarded call creates no tag, so the
   scenario's `rev-parse` of the tag fails under `set -e`. Restore with
   `git checkout -- scripts/tests/test-release-dry-run` (the working tree held no other edit);
-  `git status` is clean.
-- [ ] Parity, by content: in a Muninn clone, fetch, then compare Muninn's suite at the head of
+  `git status` is clean. Result: `FAIL publish: a --fast scenario reached a real build`, exit
+  128, as predicted.
+- [x] Parity, by content: in a Muninn clone, fetch, then compare Muninn's suite at the head of
   `origin/test/launch-recovery-probe` with Linger's after this change, with `Muninn`/`muninn`
   substituted by `Linger`/`linger`. The only differences may be the zap helper, the zap cases and
   scenario a's changelog phrase, as listed under Differences. If Muninn's suite changed after
   `<SOURCE>`, port the change, commit it, list it under Global Constraints, and repeat this task's
-  suite run and revert check.
+  suite run and revert check. Result: exactly the three listed hunks; Muninn's suite has no
+  commit after `<SOURCE>`.
 
 ## Task 4: Finish
 
@@ -160,9 +164,9 @@ revert check.
   ```
 
   Expected: exactly three hunks, the zap helper, scenario a's changelog phrase and the zap cases.
-- [ ] Before opening the PR, re-read the next issue number; if it is not 8, correct the Status
+- [x] Before opening the PR, re-read the next issue number; if it is not 8, correct the Status
   line.
-- [ ] In the final pre-merge commit, set
+- [x] In the final pre-merge commit, set
   `**Status:** Implemented (PR #<n>); completed, do not run again`, then run the pre-merge review
   on that head. If the PR opens with another number, correct it in a commit and review again.
 
