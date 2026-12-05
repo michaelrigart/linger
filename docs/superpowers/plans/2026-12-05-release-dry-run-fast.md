@@ -130,8 +130,8 @@ revert check.
   `a: the cask passes brew style`, and a lower `real` time. Keep both.
 - [ ] Revert check: drop the `PATH="$fast_build:$PATH" ` prefix from scenario d's first
   `run_release` (the one after `git push --quiet --force origin HEAD:main`), run the suite the
-  same way, and see `FAIL publish: a --fast scenario reached a real build` (the evidence: the run exits
-  non-zero either way, since the baseline's brew style case fails too).
+  same way, and see `FAIL publish: a --fast scenario reached a real build`. That line is the
+  evidence: the run exits non-zero either way, since the baseline's brew style case fails too.
   The run stops early there, with no summary line: the guarded call creates no tag, so the
   scenario's `rev-parse` of the tag fails under `set -e`. Restore with
   `git checkout -- scripts/tests/test-release-dry-run` (the working tree held no other edit);
@@ -139,14 +139,27 @@ revert check.
 - [ ] Parity, by content: in a Muninn clone, fetch, then compare Muninn's suite at the head of
   `origin/test/launch-recovery-probe` with Linger's after this change, with `Muninn`/`muninn`
   substituted by `Linger`/`linger`. The only differences may be the zap helper, the zap cases and
-  scenario a's changelog phrase, as listed under Differences. If Muninn's suite changed after `<SOURCE>`, port the change, commit it, list
-  it under Global Constraints, and repeat this task's suite run and revert check.
+  scenario a's changelog phrase, as listed under Differences. If Muninn's suite changed after
+  `<SOURCE>`, port the change, commit it, list it under Global Constraints, and repeat this task's
+  suite run and revert check.
 
 ## Task 4: Finish
 
 **Depends on:** Task 3
 **Files:** this plan.
 
+- [ ] The PR body gives the suite's result and `real` time before and after, with whether another
+  release suite was running at the time; "Parked for you" names the cask template edit
+  (Decision 1); and "Check by hand" gives the parity check against Muninn's `main`, to run from
+  this repository's root once Muninn's PR merges and before this one does:
+
+  ```
+  curl -fsSL https://raw.githubusercontent.com/michaelrigart/muninn/main/scripts/tests/test-release-dry-run \
+    | sed -e 's/Muninn/Linger/g' -e 's/muninn/linger/g' \
+    | diff - scripts/tests/test-release-dry-run
+  ```
+
+  Expected: exactly three hunks, the zap helper, scenario a's changelog phrase and the zap cases.
 - [ ] Before opening the PR, re-read the next issue number; if it is not 8, correct the Status
   line.
 - [ ] In the final pre-merge commit, set
@@ -172,9 +185,10 @@ revert check.
    - **Where it is parked.** The PR's "Parked for you" names that edit, and the report to
      Muninn's increment carries it, since the canonical spec's acceptance (the suite passing in
      each repository) waits on it for Linger.
-2. **Who reviewed this plan.** The usual cross-model plan review was unavailable on 2026-12-06, so
-   an independent model review stood in, cold. Its first two rounds asked for changes: the source named by its new commit id and checked
-   by content, an upstream parity check before merge with its command, commit steps in Task 3,
-   line-number notes, scenario a's changelog phrase as a difference, the finish task, and wording;
-   all are folded in above. Reverse by running the cross-model review on
-   this plan once it is available.
+2. **Who reviewed this plan.** The usual cross-model plan review was unavailable on 2026-12-06,
+   so an independent model review stood in, cold. Its first two rounds asked for changes: the
+   source named by its new commit id and checked by content, an upstream parity check before
+   merge with its command, commit steps in Task 3, line-number notes, scenario a's changelog
+   phrase as a difference, the finish task, and wording. Its third round approved, with one low
+   finding, the parity command written out here, folded in after. Reverse by running the
+   cross-model review on this plan once it is available.
