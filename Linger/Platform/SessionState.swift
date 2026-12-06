@@ -1,5 +1,6 @@
 import AppKit
 import CoreGraphics
+import LingerCore
 
 @MainActor
 final class SessionState {
@@ -46,31 +47,13 @@ final class SessionState {
     }
 
     var isInhibited: Bool {
-        Self.isInhibited(
+        SessionInhibition.isInhibited(
             sessionDictionary: CGSessionCopyCurrentDictionary() as? [String: Any] ?? [:],
             screenLockedByNotification: screenLockedByNotification,
             asleep: systemAsleep || screensAsleep
         )
     }
 
-    // Swift does not import the CFSTR macros in CGSession.h, so the keys are spelled out.
-    private nonisolated static let onConsoleKey = "kCGSSessionOnConsoleKey"
-    private nonisolated static let screenIsLockedKey = "CGSSessionScreenIsLocked"
-
     private nonisolated static let screenLockedName = Notification.Name("com.apple.screenIsLocked")
     private nonisolated static let screenUnlockedName = Notification.Name("com.apple.screenIsUnlocked")
-
-    nonisolated static func isInhibited(
-        sessionDictionary: [String: Any],
-        screenLockedByNotification: Bool,
-        asleep: Bool
-    ) -> Bool {
-        asleep || screenLockedByNotification || isInhibited(sessionDictionary: sessionDictionary)
-    }
-
-    nonisolated static func isInhibited(sessionDictionary: [String: Any]) -> Bool {
-        let onConsole = sessionDictionary[onConsoleKey] as? Bool ?? false
-        let locked = sessionDictionary[screenIsLockedKey] as? Bool ?? false
-        return !onConsole || locked
-    }
 }
