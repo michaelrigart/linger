@@ -1,7 +1,7 @@
 import Foundation
 
 public enum SessionInhibition {
-    // Swift does not import the CFSTR macros in CGSession.h, so the keys are spelled out.
+    // Swift does not import CGSession.h's CFSTR macros, and the lock key is undocumented, so both keys are spelled out.
     private static let onConsoleKey = "kCGSSessionOnConsoleKey"
     private static let screenIsLockedKey = "CGSSessionScreenIsLocked"
 

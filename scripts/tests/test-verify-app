@@ -77,12 +77,12 @@ cat >"$extra" <<'PLIST'
 </plist>
 PLIST
 resign "$extra" "$copy"
-check_run "b: an extra entitlement fails" 1 \
-  "entitlements are not exactly com.apple.security.app-sandbox:" "$verify" "$copy"
+check_run "b: an extra entitlement fails" 1 '"com.apple.security.network.client":true' "$verify" "$copy"
 
 copy="$(fresh_copy)"
+built_version="$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$copy/Contents/Info.plist")"
 check_run "c: a dev build fails against a release version" 1 \
-  "CFBundleShortVersionString is 'dev', expected '20261101-1430'" "$verify" "$copy" 20261101-1430
+  "CFBundleShortVersionString is '$built_version', expected '20261101-1430'" "$verify" "$copy" 20261101-1430
 
 copy="$(fresh_copy)"
 resign "$entitlements" "$copy"

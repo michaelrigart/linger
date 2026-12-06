@@ -11,7 +11,6 @@ private struct SessionCase: CustomTestStringConvertible, Sendable {
     let inhibited: Bool
     var testDescription: String { name }
 
-    // The keys are spelled as CGSession.h defines them; a typo on either side fails these cases.
     var sessionDictionary: [String: Any] {
         var d: [String: Any] = [:]
         if let onConsole { d["kCGSSessionOnConsoleKey"] = NSNumber(value: onConsole) }

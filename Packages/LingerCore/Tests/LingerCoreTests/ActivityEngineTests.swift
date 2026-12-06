@@ -32,6 +32,10 @@ func postsOnceIdleReachesDelay(_ idleDelay: TimeInterval) {
     let settings = LingerSettings(idleDelay: idleDelay)
     #expect(engine.tick(input(uptime: 1000, idle: idleDelay - 1), settings: settings).shouldPost == false)
     #expect(engine.tick(input(uptime: 1001, idle: idleDelay), settings: settings).shouldPost == true)
+    let returned = engine.postIfStillAway(idleDelay: idleDelay, reread: { (idle: idleDelay - 1, uptime: 1001) }, post: { true })
+    let posted = engine.postIfStillAway(idleDelay: idleDelay, reread: { (idle: idleDelay, uptime: 1001) }, post: { true })
+    #expect(returned == false)
+    #expect(posted == true)
 }
 
 @Test func repostsEveryMinute() {
