@@ -26,11 +26,12 @@ private func isActive(_ status: EngineStatus) -> Bool {
     if case .active = status { true } else { false }
 }
 
-@Test func postsOnceIdleReachesDelay() {
+@Test(arguments: [30.0, 60, 180])
+func postsOnceIdleReachesDelay(_ idleDelay: TimeInterval) {
     var engine = ActivityEngine()
-    let settings = LingerSettings()
-    #expect(engine.tick(input(uptime: 1000, idle: 59), settings: settings).shouldPost == false)
-    #expect(engine.tick(input(uptime: 1001, idle: 60), settings: settings).shouldPost == true)
+    let settings = LingerSettings(idleDelay: idleDelay)
+    #expect(engine.tick(input(uptime: 1000, idle: idleDelay - 1), settings: settings).shouldPost == false)
+    #expect(engine.tick(input(uptime: 1001, idle: idleDelay), settings: settings).shouldPost == true)
 }
 
 @Test func repostsEveryMinute() {
@@ -113,17 +114,19 @@ private func inhibitorsNeverPost(_ c: InhibitorCase) {
     #expect(isActive(out.status))
 }
 
-@Test func gapBudgetEndsStepAsideOnce() {
+@Test(arguments: [300.0, 900])
+func gapBudgetEndsStepAsideOnce(_ gapBudget: TimeInterval) {
     var engine = ActivityEngine()
-    let settings = LingerSettings()
-    _ = engine.tick(input(uptime: 1000, idle: 60, now: dusk), settings: settings)
-    let before = engine.tick(input(uptime: 1899, idle: 959, now: dusk), settings: settings)
+    let settings = LingerSettings(gapBudget: gapBudget)
+    let start: TimeInterval = 1000
+    _ = engine.tick(input(uptime: start, idle: 60, now: dusk), settings: settings)
+    let before = engine.tick(input(uptime: start + gapBudget - 1, idle: 60 + gapBudget - 1, now: dusk), settings: settings)
     #expect(before.status == .steppingAside(target: .dark))
     #expect(before.shouldPost == false)
-    let ended = engine.tick(input(uptime: 1900, idle: 960, now: dusk), settings: settings)
+    let ended = engine.tick(input(uptime: start + gapBudget, idle: 60 + gapBudget, now: dusk), settings: settings)
     #expect(ended.shouldPost == true)
-    engine.didPost(atUptime: 1900)
-    let after = engine.tick(input(uptime: 1960, idle: 60, now: dusk), settings: settings)
+    engine.didPost(atUptime: start + gapBudget)
+    let after = engine.tick(input(uptime: start + gapBudget + 60, idle: 60, now: dusk), settings: settings)
     #expect(isActive(after.status))
     #expect(after.shouldPost == true)
 }
